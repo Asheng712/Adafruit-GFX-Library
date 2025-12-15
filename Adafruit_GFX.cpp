@@ -1388,5 +1388,75 @@ void GFXcanvas16::fillScreen(uint16_t color) {
         }
     }
 }
+/**************************************************************************/
+/*!
+  @brief  Draw an ellipse using midpoint ellipse algorithm
+  @param  x0     Center x coordinate
+  @param  y0     Center y coordinate
+  @param  rx     Radius in x direction
+  @param  ry     Radius in y direction
+  @param  color  16-bit color
+*/
+/**************************************************************************/
+void Adafruit_GFX::drawEllipse(int16_t x0, int16_t y0,
+                               int16_t rx, int16_t ry,
+                               uint16_t color) {
+    int32_t x = 0;
+    int32_t y = ry;
+
+    int32_t rx2 = rx * rx;
+    int32_t ry2 = ry * ry;
+    int32_t twoRx2 = 2 * rx2;
+    int32_t twoRy2 = 2 * ry2;
+
+    int32_t px = 0;
+    int32_t py = twoRx2 * y;
+
+    // Region 1
+    int32_t p = ry2 - rx2 * ry + rx2 / 4;
+
+    startWrite();
+    while (px < py) {
+        writePixel(x0 + x, y0 + y, color);
+        writePixel(x0 - x, y0 + y, color);
+        writePixel(x0 + x, y0 - y, color);
+        writePixel(x0 - x, y0 - y, color);
+
+        x++;
+        px += twoRy2;
+
+        if (p < 0) {
+            p += ry2 + px;
+        } else {
+            y--;
+            py -= twoRx2;
+            p += ry2 + px - py;
+        }
+    }
+
+    // Region 2
+    p = ry2 * (x + 0.5) * (x + 0.5)
+      + rx2 * (y - 1) * (y - 1)
+      - rx2 * ry2;
+
+    while (y >= 0) {
+        writePixel(x0 + x, y0 + y, color);
+        writePixel(x0 - x, y0 + y, color);
+        writePixel(x0 + x, y0 - y, color);
+        writePixel(x0 - x, y0 - y, color);
+
+        y--;
+        py -= twoRx2;
+
+        if (p > 0) {
+            p += rx2 - py;
+        } else {
+            x++;
+            px += twoRy2;
+            p += rx2 - py + px;
+        }
+    }
+    endWrite();
+}
 
 

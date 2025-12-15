@@ -208,6 +208,10 @@ class GFXcanvas16 : public Adafruit_GFX {
  private:
   uint16_t *buffer;
 };
+// ====== 新增椭圆绘制函数 ======
+void drawEllipse(int16_t x0, int16_t y0,
+                 int16_t rx, int16_t ry,
+                 uint16_t color);
 
 #endif // _ADAFRUIT_GFX_H
 
